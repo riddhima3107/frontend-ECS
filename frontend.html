@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Poultry Environment Dashboard</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef5ff;
+    margin: 0;
+}
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 40px;
+    text-align: center;
+}
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+h1 { color: #003d73; }
+p { font-size: 22px; }
+button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #275c99;
+    color: white;
+    cursor: pointer;
+}
+button:hover { background: #1d487a; }
+.status {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Environmental Control System<br>(IoT Poultry House)</h1>
+
+    <div class="card">
+        <p><b>Temperature:</b> <span id="temp">--</span> °C</p>
+        <p><b>Humidity:</b> <span id="hum">--</span> %</p>
+        <p><b>Fan Status:</b> <span id="fan">--</span></p>
+        <div class="status" id="status">Connecting...</div>
+    </div>
+
+    <button onclick="refresh()">Refresh</button>
+    <br><br>
+
+    <a href="/download-csv"><button>Download CSV</button></a>
+    <a href="/download-excel"><button>Download Excel</button></a>
+</div>
+
+<script>
+function refresh() {
+    fetch("/sensor_data")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("temp").innerText = data.temperature;
+            document.getElementById("hum").innerText = data.humidity;
+            document.getElementById("fan").innerText = data.fan_status;
+            document.getElementById("status").innerText = "Live data connected";
+        })
+        .catch(err => {
+            document.getElementById("status").innerText = "ESP32 / Server offline";
+        });
+}
+
+// Auto refresh every 5 seconds
+setInterval(refresh, 5000);
+refresh();
+</script>
+
+</body>
+</html>
